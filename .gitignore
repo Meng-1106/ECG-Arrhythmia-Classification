@@ -1,0 +1,26 @@
+# Data & checkpoints
+data/
+checkpoints/
+*.pt
+*.pth
+wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp

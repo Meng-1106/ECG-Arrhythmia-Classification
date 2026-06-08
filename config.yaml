@@ -1,0 +1,23 @@
+data:
+  dataset: cinc2017          # cinc2017 | dummy
+  data_dir: data/cinc2017
+  segment_length: 1500       # fixed length after resampling
+  train_ratio: 0.8
+  seed: 42
+
+model:
+  name: cnn                  # cnn | lstm
+  n_classes: 4               # N, A, O, ~ for CinC 2017
+  kernel_size: 5
+  hidden_size: 128
+  n_layers: 2
+
+training:
+  batch_size: 32
+  lr: 0.001
+  epochs: 20
+  num_workers: 0             # Mac: keep 0 to avoid multiprocessing issues
+  device: auto               # auto | mps | cuda | cpu
+  wandb: false
+  wandb_project: ecg-baseline
+  run_name: cnn-v1
