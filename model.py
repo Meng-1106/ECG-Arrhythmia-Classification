@@ -25,13 +25,14 @@ class ECGCNN(nn.Module):
         return self.fc(x)
     
 class ECGCNN_Deep(nn.Module):
-    def __init__(self,n_classes=4):
+    def __init__(self,n_classes=4,kernel_size=5):
         super().__init__()
-        self.conv1 = nn.Conv1d(1,16,kernel_size=5,padding=2)
+        padding = kernel_size // 2
+        self.conv1 = nn.Conv1d(1,16,kernel_size=kernel_size,padding=padding)
         self.bn1 = nn.BatchNorm1d(16)
-        self.conv2 = nn.Conv1d(16,32,kernel_size=5,padding=2)
+        self.conv2 = nn.Conv1d(16,32,kernel_size=kernel_size,padding=padding)
         self.bn2 = nn.BatchNorm1d(32)
-        self.conv3 = nn.Conv1d(32,64,kernel_size=5,padding=2)
+        self.conv3 = nn.Conv1d(32,64,kernel_size=kernel_size,padding=padding)
         self.bn3 = nn.BatchNorm1d(64)
         self.pool = nn.AdaptiveAvgPool1d(1)
         self.fc = nn.Linear(64,n_classes)
@@ -84,6 +85,7 @@ def build_model(config: dict) -> nn.Module:
     if name == "cnn_deep":
         return ECGCNN_Deep(
             n_classes=model_cfg["n_classes"],
+            kernel_size=model_cfg.get("kernel_size", 5)
         )
     if name == "lstm":
         return ECGLSTM(

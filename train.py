@@ -72,6 +72,7 @@ def main() -> None:
     parser.add_argument("--model", type=str, default=None, help="Override model: cnn|lstm")
     parser.add_argument("--dataset", type=str, default=None, help="Override dataset: dummy|cinc2017")
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--kernel_size", type=int, default=None)
     parser.add_argument("--wandb", action="store_true", help="Enable WandB logging")
     args = parser.parse_args()
 
@@ -82,6 +83,8 @@ def main() -> None:
         config["data"]["dataset"] = args.dataset
     if args.epochs:
         config["training"]["epochs"] = args.epochs
+    if args.kernel_size is not None:
+        config["model"]["kernel_size"] = args.kernel_size
     if args.wandb:
         config["training"]["wandb"] = True
 
