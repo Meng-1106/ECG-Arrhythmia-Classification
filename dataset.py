@@ -11,6 +11,8 @@ import wfdb
 from scipy.signal import resample
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import WeightedRandomSampler
+
 
 # CinC 2017 label mapping
 CINC2017_LABELS = {"N": 0, "A": 1, "O": 2, "~": 3}
@@ -20,15 +22,27 @@ CINC2017_LABEL_NAMES = ["Normal", "AF", "Other", "Noisy"]
 class ECGDataset(Dataset):
     """Generic ECG dataset: signals shape (N, 1, T), labels shape (N,)."""
 
-    def __init__(self, signals: np.ndarray | torch.Tensor, labels: np.ndarray | torch.Tensor):
+    def __init__(self, signals: np.ndarray | torch.Tensor, labels: np.ndarray | torch.Tensor,training: bool = True):
         self.signals = torch.as_tensor(signals, dtype=torch.float32)
         self.labels = torch.as_tensor(labels, dtype=torch.long)
+        self.training = True  # Flag to control data augmentation
 
     def __len__(self) -> int:
         return len(self.labels)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         x = self.signals[idx].clone()
+        #data enhancement(training)
+        if self.training:
+            #1.Random scaling
+            scale = 1.0 + torch.randn(1).item() * 0.05
+            x = x * scale
+            #2.Random additive noise
+            noise = torch.randn_like(x) * 0.02
+            x = x + noise
+            #3.Random time shift
+            shift = torch.randint(-50, 50, (1,)).item()
+            x = torch.roll(x, shifts=shift, dims=-1)
         # Per-sample z-score normalization
         x = (x - x.mean()) / (x.std() + 1e-8)
         return x, self.labels[idx]
@@ -120,8 +134,18 @@ def build_dataloaders(
         stratify=labels,
     )
 
+    # class_counts = np.bincount(train_y)
+    # class_weights = 1.0 / class_counts
+    # sample_weights = class_weights[train_y]
+    
+    # sampler = WeightedRandomSampler(
+    #     weights=sample_weights,
+    #     num_samples=len(train_y),
+    #     replacement=True
+    # )
+
     train_loader = DataLoader(
-        ECGDataset(train_x, train_y),
+        ECGDataset(train_x, train_y, training=True),
         batch_size=train_cfg["batch_size"],
         shuffle=True,
         num_workers=train_cfg.get("num_workers", 0),
