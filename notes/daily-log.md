@@ -115,6 +115,32 @@ Day 2：精读 model.py + 空白手写 ECGDataset
 **Tomorrow**
 - Week 4 — SE block 注意力机制
 
+## 2026-06-25（Day 8）
+
+**Plan**
+- Week 4 — SE block 注意力机制
+
+**Done**
+- 手写 SEBlock 类
+- 写 ECGCNN_Deep_SE（SE-3：3 层全加）
+- 写 ECGCNN_Deep_SE1（SE-1：只加第 3 层）
+- SE-1 vs SE-3 对比实验（SE-3 胜出）
+- reduction 调参（4, 8, 16, 32），r=16 最优
+- 3 seed 验证 SE-3 reduction=16
+
+**结果**
+| 实验 | 最佳 val_acc |
+|------|-------------|
+| Baseline（无 SE） | 75.42%（均值）|
+| SE-1 | 71.22% |
+| **SE-3 + reduction=16** | **76.55% / 75.79% 均值 ✅** |
+
+**Stuck**
+- 无
+
+**Tomorrow**
+- Week 5 — LSTM 调参
+
 ## 模板（后续天复制使用）
 
 **Plan**
