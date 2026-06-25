@@ -40,6 +40,81 @@ Day 2：精读 model.py + 空白手写 ECGDataset
 
 ---
 
+## 2026-06-10（Day 3）
+**Done**
+- 精读 dataset.py，回答shape问题
+- 理解 per-sample z-score 归一化
+**Stuck**
+- 无
+**Tomorrow**
+- 手写最简CNN + train loop
+
+## 2026-06-11（Day 4）
+**Done**
+- 下载 CinC 2017 真实数据
+- 跑通 CNN 训练（val_acc ≈ 62.9%）
+- debug device mismatch
+**Stuck**
+- 验证集出现 0.001 异常值（暂不处理）
+**Tomorrow**
+- 跑 LSTM 对比
+
+## 2026-06-22（Day 5）
+**Done**
+- 手写 ECGLSTM forward（permute → LSTM → last step → fc）
+- LSTM 训练跑通
+- CNN vs LSTM 对比（62.02% vs 59.26%）
+- 画 confusion matrix + 误分类波形
+**Stuck**
+- 无
+**Tomorrow**
+- Week 2 调参
+
+## 2026-06-23（Day 6）
+**Done**
+- 100 epoch 验证收敛（63.48%）
+- 加 CNN_Deep（3层，67.00%）
+- 调学习率对比（1e-3 优于 1e-4）
+- 类别分布分析
+- WeightedSampler 实验（无效）
+- 数据增强实验（无效）
+**Stuck**
+- 无
+**Tomorrow**
+- Week 3 — kernel_size 消融实验
+
+
+## 2026-06-24（Day 7）
+
+**Plan**
+- Week 3 — kernel_size 消融实验（3, 5, 7, 15 × 3 seed）
+
+**Done**
+- 改 model.py：ECGCNN_Deep 加 kernel_size 参数
+- 改 train.py：加 --kernel_size 参数
+- 完整消融：kernel_size ∈ {3, 5, 7, 15, 31, 63, 127} × seed {42, 43, 44}
+- 共 21 组实验
+- 发现 kernel=63 是 sweet spot
+
+**结果**
+| kernel_size | 均值 |
+|-------------|------|
+| 3 | 64.71% |
+| 5 | 67.70% |
+| 7 | 68.68% |
+| 15 | 71.44% |
+| 31 | 74.95% |
+| **63** | **75.42% 🏆** |
+| 127 | 71.06% |
+
+**最佳**：kernel=63, seed=44, **77.43%**（从 Week 2 涨了 10.4%）
+
+**Stuck**
+- 无
+
+**Tomorrow**
+- Week 4 — SE block 注意力机制
+
 ## 模板（后续天复制使用）
 
 **Plan**

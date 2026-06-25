@@ -6,16 +6,17 @@ data:
   seed: 42
 
 model:
-  name: cnn                  # cnn | lstm
+  name: cnn_deep_se1                  # cnn | lstm
   n_classes: 4               # N, A, O, ~ for CinC 2017
-  kernel_size: 5
+  kernel_size: 63
   hidden_size: 128
   n_layers: 2
+  reduction: 32
 
 training:
   batch_size: 32
   lr: 0.001
-  epochs: 20
+  epochs: 100
   num_workers: 0             # Mac: keep 0 to avoid multiprocessing issues
   device: auto               # auto | mps | cuda | cpu
   wandb: false
