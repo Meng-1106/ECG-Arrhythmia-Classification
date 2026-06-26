@@ -144,16 +144,53 @@ class ECGLSTM(nn.Module):
             hidden_size=hidden_size,
             num_layers=n_layers,
             batch_first=True,
-            bidirectional=True,
+            bidirectional=False,
             dropout=dropout if n_layers > 1 else 0.0,
         )
-        self.fc = nn.Linear(hidden_size * 2, n_classes)
+        self.fc = nn.Linear(hidden_size, n_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # (B, 1, T) -> (B, T, 1)
         x = x.permute(0, 2, 1)
         out, _ = self.lstm(x)
         out = out[:, -1, :]
+        return self.fc(out)
+    
+class ECGLSTM_CNN(nn.Module):
+    """LSTM with a conv layer as frontend feature extractor."""
+    
+    def __init__(
+        self,
+        n_classes: int = 4,
+        hidden_size: int = 128,
+        n_layers: int = 2,
+        dropout: float = 0.3,
+        kernel_size: int = 15,
+        conv_channels: int = 16,
+    ):
+        super().__init__()
+        # Conv feature extractor: (B, 1, T) -> (B, conv_channels, T)
+        padding = kernel_size // 2
+        self.conv = nn.Conv1d(1, conv_channels, kernel_size=kernel_size, padding=padding)
+        self.bn = nn.BatchNorm1d(conv_channels)
+        
+        # LSTM
+        self.lstm = nn.LSTM(
+            input_size=conv_channels,
+            hidden_size=hidden_size,
+            num_layers=n_layers,
+            batch_first=True,
+            bidirectional=True,
+            dropout=dropout if n_layers > 1 else 0.0,
+        )
+        self.fc = nn.Linear(hidden_size * 2, n_classes)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # x: (B, 1, T)
+        x = torch.relu(self.bn(self.conv(x)))   # (B, conv_channels, T)
+        x = x.permute(0, 2, 1)                  # (B, T, conv_channels)
+        out, _ = self.lstm(x)                   # (B, T, hidden*2)
+        out = out[:, -1, :]                     # (B, hidden*2)
         return self.fc(out)
 
 
@@ -181,6 +218,14 @@ def build_model(config: dict) -> nn.Module:
             n_classes=model_cfg["n_classes"],
             hidden_size=model_cfg.get("hidden_size", 128),
             n_layers=model_cfg.get("n_layers", 2),
+        )
+    if name == "lstm_cnn":
+        return ECGLSTM_CNN(
+            n_classes=model_cfg["n_classes"],
+            hidden_size=model_cfg.get("hidden_size", 128),
+            n_layers=model_cfg.get("n_layers", 2),
+            kernel_size=model_cfg.get("kernel_size", 15),
+            conv_channels=model_cfg.get("conv_channels", 16)
         )
     if name == "cnn_deep_se":
         return ECGCNN_Deep_SE(

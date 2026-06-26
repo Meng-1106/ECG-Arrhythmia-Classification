@@ -141,6 +141,27 @@ Day 2：精读 model.py + 空白手写 ECGDataset
 **Tomorrow**
 - Week 5 — LSTM 调参
 
+## 2026-06-26（Day 9）
+
+**Plan**
+- LSTM 调参
+
+**Done**
+- 给 train.py 加 --lr 参数
+- 创建 ECGLSTM_CNN 类（Conv1d 前端 + LSTM）
+- 给 train.py 加 --conv_channels 参数
+- 问题：原始 ECGLSTM（bidirectional / unidirectional）均无法学习，停在 59.2%
+- 加 CNN 前端后 LSTM 开始学习：Mac 上 best val_acc=71.40%（conv_channels=16, kernel=15）
+- 服务器上复现时依然停在 59.2%，原因待排查
+- 搭建 AutoDL 服务器（RTX 3090），代码和数据已上传
+
+**Stuck**
+- LSTM 在服务器上无法复现 71.40%，代码完全一致但结果不同
+
+**Tomorrow**
+- Day 10 — 手写 ResNet1D
+EOF
+
 ## 模板（后续天复制使用）
 
 **Plan**

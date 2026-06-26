@@ -73,6 +73,8 @@ def main() -> None:
     parser.add_argument("--dataset", type=str, default=None, help="Override dataset: dummy|cinc2017")
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--kernel_size", type=int, default=None)
+    parser.add_argument("--lr", type=float, default=None)
+    parser.add_argument("--conv_channels", type=int, default=None)
     parser.add_argument("--wandb", action="store_true", help="Enable WandB logging")
     args = parser.parse_args()
 
@@ -85,6 +87,10 @@ def main() -> None:
         config["training"]["epochs"] = args.epochs
     if args.kernel_size is not None:
         config["model"]["kernel_size"] = args.kernel_size
+    if args.lr is not None:
+        config["training"]["lr"] = args.lr
+    if args.conv_channels is not None:
+        config["model"]["conv_channels"] = args.conv_channels   
     if args.wandb:
         config["training"]["wandb"] = True
 
