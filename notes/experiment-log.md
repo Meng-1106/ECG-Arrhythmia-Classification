@@ -147,6 +147,10 @@ EOF
 **数据集**：CinC 2017
 **结果**：
 
+**模型**：ResNet1D（6 ResBlock, 13 层卷积）
+**数据集**：CinC 2017, lr=1e-3, epochs=100
+**结果**：
+
 | kernel_size | seed=42 | seed=43 | seed=44 | 均值 |
 |-------------|---------|---------|---------|------|
 | 5 | 76.20% | - | - | - |
@@ -155,11 +159,12 @@ EOF
 | 63 | 75.44% | - | - | - |
 
 **最佳配置**：kernel=15, 均值 82.75%, 最高 83.59%
+
 **发现**：
-1. ResNet1D 远优于 CNN_Deep（+5%）
-2. 最佳 kernel=15（不同于 CNN_Deep 的 63）
-3. 收敛速度极快（~30 epoch 即收敛）
-4. 3 seed 标准差仅 ~1.1%，结果稳定
+1. ResNet1D 在 kernel=15 时最优，均值 82.75%，最高 83.59%
+2. 比 CNN_Deep kernel=63（77.43%）涨了 5.3%
+3. 收敛极快（~30 epoch），结果稳定（seed 间标准差 ~1.1%）
+4. ResNet 最佳 kernel=15，不同于 CNN_Deep 的 kernel=63
 
 **下一步**：ResNet1D + SE block
 EOF
