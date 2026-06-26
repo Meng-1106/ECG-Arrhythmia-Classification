@@ -162,6 +162,28 @@ Day 2：精读 model.py + 空白手写 ECGDataset
 - Day 10 — 手写 ResNet1D
 EOF
 
+---
+
+## 2026-06-26（Day 10）
+
+**Plan**
+- 手写 ResNet1D → 调 kernel_size → 3 seed 验证
+
+**Done**
+- 手写 ResidualBlock1D 和 ResNet1D（13 层卷积，6 ResBlock）
+- kernel_size 消融（5, 15, 31, 63）
+- kernel=15 最佳：3 seed 均值 **82.75%**，最高 **83.59%**
+- 给 train.py 加 --seed 参数
+- 学会多终端同时跑实验
+
+**Stuck**
+- 无
+
+**Tomorrow**
+- ResNet1D + SE block
+EOF
+
+
 ## 模板（后续天复制使用）
 
 **Plan**

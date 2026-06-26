@@ -192,6 +192,66 @@ class ECGLSTM_CNN(nn.Module):
         out, _ = self.lstm(x)                   # (B, T, hidden*2)
         out = out[:, -1, :]                     # (B, hidden*2)
         return self.fc(out)
+    
+class ResidualBlock1D(nn.Module):
+    """Basic residual block for 1D signals."""
+    
+    def __init__(self, in_channels: int, out_channels: int, kernel_size: int = 5, stride: int = 1):
+        super().__init__()
+        padding = kernel_size // 2
+        
+        self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size, stride=stride, padding=padding, bias=False)
+        self.bn1 = nn.BatchNorm1d(out_channels)
+        self.conv2 = nn.Conv1d(out_channels, out_channels, kernel_size, stride=1, padding=padding, bias=False)
+        self.bn2 = nn.BatchNorm1d(out_channels)
+        
+        # 如果输入输出维度不匹配，用 1x1 卷积调整
+        self.shortcut = nn.Sequential()
+        if stride != 1 or in_channels != out_channels:
+            self.shortcut = nn.Sequential(
+                nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False),
+                nn.BatchNorm1d(out_channels),
+            )
+    
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = torch.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        out += self.shortcut(x)          # 跳跃连接
+        out = torch.relu(out)
+        return out
+
+
+class ResNet1D(nn.Module):
+    """Simple 1D ResNet for ECG classification."""
+    
+    def __init__(self, n_classes: int = 4, kernel_size: int = 5):
+        super().__init__()
+        
+        self.conv1 = nn.Conv1d(1, 32, kernel_size=kernel_size, stride=2, padding=kernel_size//2)
+        self.bn1 = nn.BatchNorm1d(32)
+        
+        self.layer1 = self._make_layer(32, 32, num_blocks=2, kernel_size=kernel_size, stride=1)
+        self.layer2 = self._make_layer(32, 64, num_blocks=2, kernel_size=kernel_size, stride=2)
+        self.layer3 = self._make_layer(64, 128, num_blocks=2, kernel_size=kernel_size, stride=2)
+        
+        self.pool = nn.AdaptiveAvgPool1d(1)
+        self.fc = nn.Linear(128, n_classes)
+    
+    def _make_layer(self, in_channels: int, out_channels: int, num_blocks: int, kernel_size: int, stride: int) -> nn.Sequential:
+        layers = []
+        layers.append(ResidualBlock1D(in_channels, out_channels, kernel_size, stride))
+        for _ in range(1, num_blocks):
+            layers.append(ResidualBlock1D(out_channels, out_channels, kernel_size, stride=1))
+        return nn.Sequential(*layers)
+    
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = torch.relu(self.bn1(self.conv1(x)))
+        x = self.layer1(x)
+        x = self.layer2(x)
+        x = self.layer3(x)
+        x = self.pool(x)
+        x = x.view(x.size(0), -1)
+        return self.fc(x)
 
 
 def build_model(config: dict) -> nn.Module:
@@ -232,5 +292,11 @@ def build_model(config: dict) -> nn.Module:
             n_classes=model_cfg["n_classes"],
             kernel_size=model_cfg.get("kernel_size", 5),
             reduction=model_cfg.get("reduction", 16)
+        )
+    
+    if name == "resnet1d":
+        return ResNet1D(
+            n_classes=model_cfg["n_classes"],
+            kernel_size=model_cfg.get("kernel_size", 5),
         )
     raise ValueError(f"Unknown model: {name}")
