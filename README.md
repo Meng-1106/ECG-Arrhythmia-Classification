@@ -1,90 +1,140 @@
 # ECG Arrhythmia Classification (CinC 2017)
 
-Mac + Cursor + PyTorch project for learning physiological signal ML and building a research portfolio.
+Single-lead ECG classification on [PhysioNet/CinC Challenge 2017](https://physionet.org/content/challenge-2017/1.0.0/) dataset using 1D convolutional neural networks and ResNet architectures with Squeeze-and-Excitation attention.
 
-**Dataset**: [PhysioNet/CinC Challenge 2017](https://physionet.org/content/challenge-2017/1.0.0/) — 4-class single-lead ECG (Normal / AF / Other / Noisy).
+**4-class classification**: Normal (N), Atrial Fibrillation (A), Other (O), Noisy (~)
 
-## Quick start
+**Final best model**: ResNet1D_SE — **84.29%** validation accuracy
+
+---
+
+## Models
+
+| Model | Description |
+|-------|-------------|
+| **ECGCNN_Deep** | 3-layer Conv1d (kernel=63) with BatchNorm |
+| **ECGCNN_Deep_SE** | ECGCNN_Deep + Squeeze-and-Excitation blocks on all 3 conv layers (reduction=16) |
+| **ResNet1D** | 6-block residual network (13 conv layers) with skip connections |
+| **ResNet1D_SE** | ResNet1D + SE blocks on all residual blocks (reduction=4) |
+
+All models accept input shape `(batch, 1, 1500)` and output 4-class logits.
+
+---
+
+## Results
+
+| Model | Kernel | Params | Mean Acc (3 seeds) | Best Acc |
+|-------|--------|--------|-------------------|----------|
+| ECGCNN_Deep | 63 | ~54K | 77.43% | 77.43% |
+| ECGCNN_Deep_SE | 63 | ~57K | 75.79% | 76.55% |
+| ResNet1D | 15 | ~427K | 82.75% | 83.59% |
+| **ResNet1D_SE** 🏆 | **15** | ~432K | **82.94%** | **84.29%** |
+
+**Key findings**:
+- ResNet1D outperforms CNN_Deep by **+5.3%** (82.75% vs 77.43%)
+- SE blocks provide marginal gain on ResNet (+0.2%) but degrade on plain CNN (-1.6%)
+- ResNet optimal kernel=15 (vs CNN_Deep optimal kernel=63)
+- Models converge within 25-35 epochs with Adam + ReduceLROnPlateau
+
+---
+
+## Usage
+
+### Setup
 
 ```bash
-# 1. Activate your conda env
+conda create -n biosignal python=3.11
 conda activate biosignal
-# (first time only) pip install -r requirements.txt
-
-# 2. Smoke test with dummy data (no download needed)
-python train.py --dataset dummy --epochs 3
-
-# 3. Download real data (optional, ~150MB)
-bash scripts/download_cinc2017.sh
-
-# 4. Train on CinC 2017
-python train.py --dataset cinc2017 --epochs 20
-
-# 5. Switch model
-python train.py --dataset cinc2017 --model lstm
+pip install -r requirements.txt
 ```
 
-## Project layout
+### Data
+
+```bash
+bash scripts/download_cinc2017.sh
+```
+
+### Train
+
+```bash
+# Basic training
+python train.py --model resnet1d_se --kernel_size 15 --reduction 4 --epochs 100
+
+# Override config options
+python train.py --model resnet1d --kernel_size 15 --lr 1e-3 --seed 42
+
+# Use specific config file
+python train.py --config config.yaml --model resnet1d_se
+```
+
+### Visualize
+
+```bash
+python visualize.py --checkpoint checkpoints/best_model.pt
+```
+
+Generates:
+- `figures/confusion_matrix.pdf` / `.png` — normalized confusion matrix
+- `figures/waveform_examples.pdf` / `.png` — correct vs misclassified ECG traces
+- Console output: per-class precision, recall, F1-score
+
+### Supported models
+
+| `--model` | Class |
+|-----------|-------|
+| `cnn` | ECGCNN (2-layer) |
+| `cnn_deep` | ECGCNN_Deep (3-layer) |
+| `cnn_deep_se` | ECGCNN_Deep_SE |
+| `lstm` | ECGLSTM (bidirectional) |
+| `lstm_cnn` | Conv1d + Bidirectional LSTM |
+| `resnet1d` | ResNet1D |
+| `resnet1d_se` | ResNet1D + SE |
+
+---
+
+## Project Structure
 
 ```
 ecg-project/
-├── config.yaml       # hyperparameters
-├── dataset.py        # ECGDataset + CinC 2017 loader
-├── model.py          # CNN + LSTM
-├── train.py          # training loop
-├── utils.py          # device, seed, early stopping
+├── config.yaml              # Hyperparameter configuration
+├── dataset.py               # ECGDataset + CinC 2017 loader
+├── model.py                 # All model architectures
+├── train.py                 # Training script with CLI args
+├── visualize.py             # Confusion matrix + waveform plots
+├── utils.py                 # Device, seed, early stopping utilities
+├── requirements.txt         # Python dependencies
 ├── scripts/
-│   └── download_cinc2017.sh
-└── notes/            # research notes (fill daily)
+│   └── download_cinc2017.sh # Data download script
+├── checkpoints/
+│   └── best_model.pt        # Best checkpoint (auto-saved)
+├── figures/                 # Visualization output
+├── notes/
+│   ├── daily-log.md         # Daily progress log
+│   └── experiment-log.md    # Detailed experiment records
+└── README.md
 ```
 
-## Day 1 checklist (today)
+---
 
-### Morning — Tensor & shape (2.5h)
+## Requirements
 
-- [ ] Run `python scripts/verify_env.py` — confirm PyTorch + MPS
-- [ ] Open Jupyter, practice tensor ops from PyTorch 60min blitz (sections 1–2)
-- [ ] Answer: ECG batch shape is `(B, C, T)` — why is batch first?
+- Python 3.11+
+- PyTorch 2.x
+- torchaudio, torchvision
+- scikit-learn, matplotlib
+- wfdb, scipy, pandas, numpy
+- pyyaml, tqdm
 
-### Afternoon — Data loading (1.5h)
+Hardware: Apple Silicon (MPS) / NVIDIA GPU (CUDA) / CPU
 
-- [ ] Run `python train.py --dataset dummy --epochs 1` — confirm pipeline works
-- [ ] (Optional) Download CinC 2017: `bash scripts/download_cinc2017.sh`
-- [ ] Read `dataset.py` — trace shape from file → `(1, 1500)` → DataLoader `(32, 1, 1500)`
+---
 
-### Evening — Git & notes (30min)
+## Experiment Log
 
-- [ ] `git init && git add -A && git commit -m "init: ecg cinc2017 project skeleton"`
-- [ ] Fill `notes/daily-log.md` — 3 lines: done / stuck / tomorrow
+Detailed experiment records with hypotheses, configurations, and results are maintained in [`notes/experiment-log.md`](notes/experiment-log.md).
 
-### Day 1 pass criteria
+---
 
-You can explain without looking at code:
+## License
 
-1. Why Conv1d expects input `(batch, channels, time)`?
-2. What z-score normalization does per sample?
-3. What happens to shape in `DataLoader(batch_size=32)`?
-
-## Device notes (Mac)
-
-| Task | Where |
-|------|-------|
-| Debug, dummy runs, shape tests | Local MPS (`device: auto`) |
-| Full 20-epoch training, ablation (12 runs) | Cloud GPU (AutoDL / Colab) |
-
-## AI usage (Cursor / DeepSeek)
-
-- **OK**: explain errors, clarify concepts, review your code after you wrote it
-- **Not OK**: paste full Dataset / model / train loop without understanding
-
-**Ultimate test (Week 4)**: close all AI, write Dataset + CNN + train loop from blank file in 35 min.
-
-## Roadmap
-
-| Week | Milestone |
-|------|-----------|
-| 1 | Baseline CNN + WandB curve → tag `v0.1` |
-| 2 | Hand-write nn.Module CNN/LSTM + early stopping → `v2.0` |
-| 3 | kernel_size ablation (3 seeds) → `v3.0` |
-| 4 | Reproduce 1 paper baseline + Research Summary → `v4.0` |
-| 5 | EndoNet notes + video frame pipeline (Surgical AI prep) |
+MIT
