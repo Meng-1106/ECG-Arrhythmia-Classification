@@ -168,3 +168,43 @@ EOF
 
 **下一步**：ResNet1D + SE block
 EOF
+
+---
+
+## 2026-06-27（Day 11）: ResNet1D + SE block
+
+**模型**：ResNet1D_SE（kernel=15, SE-3 全加）
+**数据集**：CinC 2017, lr=1e-3, epochs=100
+**reduction 调参（seed=42）**：
+
+| reduction | val_acc |
+|-----------|---------|
+| 4 | **82.18% ✅** |
+| 8 | 80.89% |
+| 16 | 79.60% |
+| 32 | 81.54% |
+
+**3 seed 验证（reduction=4）**：
+
+| seed | val_acc |
+|------|---------|
+| 42 | 82.06% |
+| 43 | **84.29%** |
+| 44 | 82.47% |
+| **均值** | **82.94%** |
+
+**最终对比**：
+
+| 模型 | 均值 | 最高 |
+|------|------|------|
+| CNN_Deep（k=63） | 77.43% | 77.43% |
+| CNN_Deep_SE | 75.79% | 76.55% |
+| ResNet1D（k=15） | 82.75% | 83.59% |
+| **ResNet1D_SE（k=15, r=4）** | **82.94%** | **84.29% 🏆** |
+
+**发现**：
+1. SE 在 ResNet 上收益边际递减（+0.2%），模型已接近数据集上限
+2. ResNet 最佳 reduction=4，与 CNN_Deep 的 reduction=16 不同
+
+**下一步**：收尾 — 可视化、README、Research Summary、git push
+EOF

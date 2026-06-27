@@ -76,6 +76,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--conv_channels", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--reduction", type=int, default=None)
     parser.add_argument("--wandb", action="store_true", help="Enable WandB logging")
     args = parser.parse_args()
 
@@ -94,6 +95,8 @@ def main() -> None:
         config["model"]["conv_channels"] = args.conv_channels 
     if args.seed is not None:
         config["data"]["seed"] = args.seed
+    if args.reduction is not None:
+        config["model"]["reduction"] = args.reduction
     if args.wandb:
         config["training"]["wandb"] = True
 

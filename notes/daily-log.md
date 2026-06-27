@@ -192,6 +192,33 @@ EOF
 - ResNet1D + SE block
 EOF
 
+---
+
+## 2026-06-27（Day 11）
+
+**Plan**
+- ResNet1D + SE reduction 调参 → 3 seed 验证
+
+**Done**
+- 给 train.py 加 --reduction 参数
+- 多终端同时跑 reduction=4/8/16/32（seed=42）
+- reduction=4 最佳
+- 3 seed 验证：均值 **82.94%**，最高 **84.29%**
+- 清理多余 notebook 文件
+
+**结果**
+| 模型 | 均值 | 最高 |
+|------|------|------|
+| ResNet1D | 82.75% | 83.59% |
+| ResNet1D_SE | **82.94%** | **84.29%** |
+
+**Stuck**
+- 无
+
+**Tomorrow**
+- visualize.py + README + Research Summary + git push
+EOF
+
 
 ## 模板（后续天复制使用）
 
