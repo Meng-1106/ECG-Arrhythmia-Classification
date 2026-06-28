@@ -94,7 +94,6 @@ ecg-project/
 │   ├── confusion_matrix.png      
 │   └── gradcam_heatmaps.png      
 └── notes/
-    ├── experiment-log.md
     └── technical-report/
         └── report.pdf            
 ```
