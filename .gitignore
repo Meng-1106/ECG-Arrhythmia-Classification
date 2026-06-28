@@ -25,3 +25,24 @@ venv/
 .vscode/
 *.swp
 *.ipynb
+
+# Private notes
+notes/daily-log.md
+notes/experiment-log.md
+notes/research-summary.md
+notes/research-summary.pdf
+
+# LaTeX build artifacts
+notes/technical-report/report.aux
+notes/technical-report/report.log
+notes/technical-report/report.out
+
+# Experiments
+experiments/
+
+# Utility scripts
+scripts/verify_env.py
+
+# Old visualizations
+figures/waveform_examples.pdf
+figures/waveform_examples.png
