@@ -25,7 +25,7 @@ class ECGDataset(Dataset):
     def __init__(self, signals: np.ndarray | torch.Tensor, labels: np.ndarray | torch.Tensor,training: bool = True):
         self.signals = torch.as_tensor(signals, dtype=torch.float32)
         self.labels = torch.as_tensor(labels, dtype=torch.long)
-        self.training = True  # Flag to control data augmentation
+        self.training = training  # Flag to control data augmentation
 
     def __len__(self) -> int:
         return len(self.labels)
@@ -151,7 +151,7 @@ def build_dataloaders(
         num_workers=train_cfg.get("num_workers", 0),
     )
     val_loader = DataLoader(
-        ECGDataset(val_x, val_y),
+        ECGDataset(val_x, val_y, training=False),
         batch_size=train_cfg["batch_size"],
         shuffle=False,
         num_workers=train_cfg.get("num_workers", 0),

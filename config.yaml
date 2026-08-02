@@ -6,12 +6,12 @@ data:
   seed: 42
 
 model:
-  name: cnn_deep_se1                  # cnn | lstm
-  n_classes: 4               # N, A, O, ~ for CinC 2017
-  kernel_size: 63
-  hidden_size: 128
-  n_layers: 2
-  reduction: 32
+name: resnet1d_se
+n_classes: 4
+kernel_size: 15
+hidden_size: 128
+n_layers: 2
+reduction: 4
 
 training:
   batch_size: 32
@@ -21,4 +21,4 @@ training:
   device: auto               # auto | mps | cuda | cpu
   wandb: false
   wandb_project: ecg-baseline
-  run_name: cnn-v1
+  run_name: resnet1d_se-v1
