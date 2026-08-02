@@ -69,7 +69,7 @@ This paper presents a systematic comparison of deep learning architectures for E
 
 Automated electrocardiogram (ECG) analysis is essential for large-scale cardiac screening, particularly for detecting atrial fibrillation (AF)---a condition affecting over 33 million people worldwide and a leading cause of stroke. The PhysioNet/Computing in Cardiology Challenge 2017~\cite{clifford2017af} provides a standardized benchmark with 8,528 short single-lead ECG recordings labeled as Normal (N), Atrial Fibrillation (A), Other arrhythmia (O), or Noisy ($\sim$).
 
-Deep learning has become the dominant approach for ECG classification, with architectures ranging from convolutional neural networks (CNNs) to recurrent networks and transformers. However, three key questions remain underexplored: (1) How do architectural choices (depth, kernel size, residual connections) interact? (2) Do attention mechanisms like squeeze-and-excitation benefit 1D ECG models? (3) Can model predictions be made interpretable for clinical validation?
+Deep learning has become a widely applied approach for ECG classification, with architectures ranging from convolutional neural networks (CNNs) to recurrent networks and transformers. However, three key questions remain underexplored: (1) How do architectural choices (depth, kernel size, residual connections) interact? (2) Do attention mechanisms like squeeze-and-excitation benefit 1D ECG models? (3) Can waveform regions associated with model predictions be visualized qualitatively?
 
 This work addresses these questions through four contributions:
 \begin{itemize}
@@ -189,7 +189,7 @@ Grad-CAM provides qualitative visualization of waveform regions associated with 
 \subsection{Architectural Insights}
 Three key findings emerge from our ablation study.
 
-First, \textbf{residual connections provide the most significant performance gain} (7.3 percentage points over plain CNNs), demonstrating that gradient degradation is a primary bottleneck for deep ECG models.
+First, \textbf{residual learning produced the largest observed improvement among the evaluated architectures}, with a 7.3 percentage-point gain over plain deep CNNs. This empirical comparison does not isolate the mechanism responsible for the improvement.
 
 Second, \textbf{optimal kernel sizes are architecture-dependent}: CNNs benefit from large kernels (63) for global feature capture, while ResNets achieve superior performance with small kernels (15), as residual connections already facilitate long-range feature integration.
 
@@ -202,7 +202,7 @@ This study provides a systematic evaluation of deep learning architectures for E
 
 \textbf{Key findings:}
 \begin{itemize}
-    \item Residual connections are critical for deep ECG models, providing a 7.3 percentage-point improvement over plain CNNs.
+    \item Residual learning produced the largest observed improvement among the evaluated architectures, providing a 7.3 percentage-point improvement over plain deep CNNs.
     \item Optimal hyperparameters (kernel size, reduction ratio) are architecture-specific and cannot be transferred arbitrarily across architectures.
     \item Grad-CAM provides qualitative visualization of waveform regions associated with model predictions.
 \end{itemize}
