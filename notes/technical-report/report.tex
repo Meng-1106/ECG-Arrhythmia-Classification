@@ -1,27 +1,67 @@
-\documentclass[10pt,twocolumn]{article}
+\documentclass[10pt,a4paper]{article}
 
 % ── Packages ──────────────────────────────────────────────
-\usepackage[utf8]{inputenc}
-\usepackage[margin=0.8in]{geometry}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{fontspec}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{hyperref}
 \usepackage{amsmath}
 \usepackage{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+
+\setmainfont{Helvetica}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{navy}{HTML}{17365D}
+\definecolor{blue}{HTML}{2F75B5}
+\definecolor{darkgray}{HTML}{444444}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=blue,
+  citecolor=navy,
+  pdftitle={ECG Arrhythmia Classification with ResNet1D and SE Attention},
+  pdfauthor={Yiwei Meng}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ECG Arrhythmia Classification}
+\fancyhead[R]{\small Technical Report}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\captionsetup{font=small,labelfont=bf}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\setlength{\textfloatsep}{0.7em}
+\setlength{\floatsep}{0.6em}
+\setlength{\emergencystretch}{1em}
 
 % ── Title ─────────────────────────────────────────────────
-\title{\vspace{-0.5cm}Deep Residual Networks with Squeeze-and-Excitation for ECG Classification\vspace{-0.3cm}}
-\author{Yiwei Meng \\ \texttt{weimengyi1106@163.com}}
-\date{}
-
 \begin{document}
-\maketitle
-\vspace{-0.5cm}
+\begin{center}
+  {\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont
+  ECG Arrhythmia Classification\par}
+  \vspace{0.2cm}
+  {\sffamily\color{blue}\large
+  Deep Residual Networks with Squeeze-and-Excitation Attention\par}
+  \vspace{0.35cm}
+  {\small Yiwei Meng}
+\end{center}
+
+\vspace{0.25cm}
 
 % ── Abstract ──────────────────────────────────────────────
 \begin{abstract}
 \noindent
-This paper presents a systematic comparison of deep learning architectures for ECG arrhythmia classification on the PhysioNet/CinC Challenge 2017 dataset, which contains 8,528 single-lead ECG recordings across four rhythm classes. We evaluate seven models: plain CNNs, deep CNNs, CNN-LSTM hybrids, and residual networks (ResNets), both with and without squeeze-and-excitation (SE) attention mechanisms. Through extensive ablation on kernel sizes (3 to 127) and SE reduction ratios (4 to 32), we find that residual connections yield a 7.3 percentage-point accuracy improvement over plain deep CNNs. The best-performing model, ResNet1D with SE blocks (kernel size 15, reduction ratio 4), achieves 89.21\% validation accuracy and a macro F1 of 0.854 on a clean held-out validation set. Grad-CAM visualization indicates that the model's attention focuses on regions consistent with clinically relevant ECG morphology, including QRS complexes and ST segments.
+This paper presents a systematic comparison of deep learning architectures for ECG arrhythmia classification on the PhysioNet/CinC Challenge 2017 dataset, which contains 8,528 single-lead ECG recordings across four rhythm classes. We evaluate seven models: plain CNNs, deep CNNs, CNN-LSTM hybrids, and residual networks (ResNets), both with and without squeeze-and-excitation (SE) attention mechanisms. Through extensive ablation on kernel sizes (3 to 127) and SE reduction ratios (4 to 32), we find that residual connections yield a 7.3 percentage-point accuracy improvement over plain deep CNNs. In the three-seed architecture comparison, the best-performing ResNet1D with SE blocks (kernel size 15, reduction ratio 4) achieves a mean validation accuracy of 82.94\%. After correcting validation augmentation leakage, a single clean validation evaluation of the final checkpoint achieves 89.21\% accuracy and a macro F1 of 0.854; this value is not directly comparable with the three-seed average. Grad-CAM provides qualitative visualization of waveform regions associated with model predictions.
 \end{abstract}
 
 % ── 1. Introduction ───────────────────────────────────────
@@ -36,7 +76,7 @@ This work addresses these questions through four contributions:
     \item A comprehensive ablation study of seven architectures on the CinC 2017 benchmark, with 3-seed validation for reliability.
     \item A systematic application of SE blocks to 1D ResNets for ECG classification, with reduction ratio optimization.
     \item Demonstration that residual connections provide a 7.3 percentage-point improvement over plain deep CNNs.
-    \item Grad-CAM visualization confirming model interpretability.
+    \item Grad-CAM visualization of waveform regions associated with model predictions.
 \end{itemize}
 
 % ── 2. Methods ────────────────────────────────────────────
@@ -69,15 +109,15 @@ where $\mathbf{z} = \text{GAP}(\mathbf{x})$ is the channel-wise global average, 
 \textbf{LSTM variants} include a bidirectional LSTM (2 layers, 128 hidden units) and a hybrid CNN-LSTM using convolutional feature extraction before LSTM processing.
 
 \subsection{Training Details}
-All models are trained for up to 100 epochs with early stopping (patience 7) using cross-entropy loss. Optimization uses Adam (lr=$1\times10^{-3}$) with ReduceLROnPlateau scheduling (factor 0.5, patience 3). Batch size is 64. Experiments are repeated across seeds $\{42, 43, 44\}$ for reliability; the seed controls both model initialization and the stratified data split in these ablation runs. The final model checkpoint is evaluated on a clean (non-augmented) held-out validation set to avoid augmentation-induced variance in the reported final metrics.
+All models are trained for up to 100 epochs with early stopping (patience 7) using cross-entropy loss. Optimization uses Adam (lr=$1\times10^{-3}$) with ReduceLROnPlateau scheduling (factor 0.5, patience 3). Batch size is 32. Experiments are repeated across seeds $\{42, 43, 44\}$ for reliability; the seed controls both model initialization and the stratified data split in these ablation runs. After correcting validation augmentation leakage, the final model checkpoint is additionally evaluated once on the clean (non-augmented) validation set. This single clean evaluation is reported separately from the three-seed architecture comparison.
 
 % ── 3. Experiments ────────────────────────────────────────
 \section{Experiments}
 
 \subsection{Kernel Size Ablation}
-We first establish the impact of receptive field size using ECGCNN-Deep with kernel sizes $k \in \{3, 5, 7, 15, 31, 63, 127\}$. Performance peaks at $k=63$ (mean 75.42\%, best 77.43\%), corresponding to approximately 0.21 seconds at 300 Hz---sufficient to capture a single QRS complex. Performance drops sharply at $k=127$ (71.06\%).
+We first establish the impact of receptive field size using ECGCNN-Deep with kernel sizes $k \in \{3, 5, 7, 15,\allowbreak 31, 63, 127\}$. Performance peaks at $k=63$ (mean 75.42\%, best 77.43\%), corresponding to approximately 0.21 seconds at 300 Hz---sufficient to capture a single QRS complex. Performance drops sharply at $k=127$ (71.06\%).
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{ECGCNN-Deep validation accuracy by kernel size (3 seeds).}
 \label{tab:kernels}
@@ -100,8 +140,11 @@ $k$ & Mean Acc. & Best Acc. & Std. \\
 \subsection{SE Block Configuration}
 Adding SE to all three convolutional layers (SE-3) substantially outperforms single-layer SE (SE-1): 75.32\% vs 71.22\% with $r=16$. Reduction ratio ablation reveals $r=16$ as optimal for CNN-based models. Notably, ResNet achieves optimal performance with $r=4$, differing from the CNN optimum and reflecting architectural differences.
 
+\pagebreak
 \subsection{Model Comparison}
-\begin{table}[h]
+Across three seeds, ResNet1D-SE achieves a mean validation accuracy of 82.94\%. After correcting validation augmentation leakage, a separate single evaluation of the final checkpoint on the clean validation set achieves 89.21\% accuracy and a macro F1 of 0.854. Because the evaluation protocols differ, the 89.21\% result is not directly comparable with the three-seed average.
+
+\begin{table}[htbp]
 \centering
 \caption{Final model comparison.}
 \label{tab:final}
@@ -118,17 +161,15 @@ ResNet1D (k=15) & 82.75\% & 83.59\% \\
 \end{tabular}
 \end{table}
 
-The ablation above compares architectures under identical training and evaluation protocols. For the final model, we additionally report metrics on a clean (non-augmented) held-out validation set: an accuracy of 89.21\% and a macro F1 of 0.854.
-
 % ── 4. Analysis ───────────────────────────────────────────
 \section{Analysis and Discussion}
 
 \subsection{Classification Performance}
-Evaluated on the clean held-out validation set, the final model achieves an accuracy of 89.21\% and per-class F1 scores of 0.93 (Normal), 0.86 (AF), 0.83 (Other), and 0.79 (Noisy). AF detection (F1=0.86) is encouraging, while noisy signal classification remains challenging due to limited training samples (only 57 validation samples, 3.3\% of the validation set). The confusion matrix shows most misclassifications occur between Normal and Other classes, consistent with the clinical ambiguity between normal variants and non-AF abnormalities.
+In the single clean validation evaluation, the final model achieves an accuracy of 89.21\% and per-class F1 scores of 0.93 (Normal), 0.86 (AF), 0.83 (Other), and 0.79 (Noisy). AF detection (F1=0.86) is encouraging, while noisy signal classification remains challenging due to limited training samples (only 57 validation samples, 3.3\% of the validation set). The confusion matrix shows most misclassifications occur between Normal and Other classes, consistent with the clinical ambiguity between normal variants and non-AF abnormalities.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{../../figures/confusion_matrix.png}
+\includegraphics[width=0.76\textwidth]{../../figures/confusion_matrix.png}
 \caption{Normalized confusion matrix for ResNet1D-SE on the clean validation set. Most confusion occurs between Normal and Other classes.}
 \label{fig:cm}
 \end{figure}
@@ -136,14 +177,14 @@ Evaluated on the clean held-out validation set, the final model achieves an accu
 \subsection{Model Interpretability}
 We employ Grad-CAM~\cite{selvaraju2017gradcam} to visualize model attention by computing the gradient of the predicted class score with respect to the feature maps of the final residual stage. The resulting heatmap is upsampled to input resolution and overlaid on the original ECG signal.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{../../figures/gradcam_heatmaps.png}
-\caption{Grad-CAM visualization: red regions indicate areas of high model attention. The model attends to QRS complexes and ST segments.}
+\includegraphics[width=0.92\textwidth]{../../figures/gradcam_heatmaps.png}
+\caption{Grad-CAM visualization: highlighted regions show higher attribution for the model predictions in the displayed examples.}
 \label{fig:gradcam}
 \end{figure}
 
-Visualization results show that the model consistently attends to QRS complexes and ST segments---regions that cardiologists prioritize for rhythm diagnosis. This alignment is consistent with clinically relevant ECG morphology, motivating further clinical validation.
+Grad-CAM provides qualitative visualization of waveform regions associated with model predictions. The highlighted regions overlap with portions of the ECG morphology in the displayed examples, but they are not treated as clinical validation or a quantitative explanation of model behavior.
 
 \subsection{Architectural Insights}
 Three key findings emerge from our ablation study.
@@ -157,13 +198,13 @@ Third, \textbf{SE blocks yield diminishing returns in deeper architectures}, imp
 % ── 5. Conclusion ─────────────────────────────────────────
 \section{Conclusion}
 
-This study provides a systematic evaluation of deep learning architectures for ECG arrhythmia classification on the CinC 2017 benchmark. The best-performing model, ResNet1D-SE, achieves 89.21\% validation accuracy and a macro F1 of 0.854 on a clean held-out validation set, with interpretable attention patterns consistent with clinically relevant ECG morphology.
+This study provides a systematic evaluation of deep learning architectures for ECG arrhythmia classification on the CinC 2017 benchmark. ResNet1D-SE achieves a three-seed mean validation accuracy of 82.94\%. After correcting validation augmentation leakage, a single clean validation evaluation of the final checkpoint achieves 89.21\% accuracy and a macro F1 of 0.854; this value is reported separately and is not directly comparable with the three-seed average.
 
 \textbf{Key findings:}
 \begin{itemize}
     \item Residual connections are critical for deep ECG models, providing a 7.3 percentage-point improvement over plain CNNs.
     \item Optimal hyperparameters (kernel size, reduction ratio) are architecture-specific and cannot be transferred arbitrarily across architectures.
-    \item Grad-CAM provides interpretability, with model attention aligning with regions cardiologists prioritize for rhythm diagnosis.
+    \item Grad-CAM provides qualitative visualization of waveform regions associated with model predictions.
 \end{itemize}
 
 \textbf{Limitations:} This study validates performance on a single dataset, and all recordings were resampled to a fixed length of 1,500 samples, which compresses longer recordings and may discard long-range morphology. SE blocks also yield diminishing returns in deep residual networks.
@@ -171,10 +212,12 @@ This study provides a systematic evaluation of deep learning architectures for E
 \textbf{Future work} includes extending to multi-lead ECG, addressing class imbalance at the data level, and exploring attention-based architectures for other physiological time series, particularly neural signals.
 
 \subsection*{Code Availability}
-All code and pretrained models are available at \url{https://github.com/Meng-1106/ECG-Arrhythmia-Classification}.
+All code and pretrained models are available in the
+\href{https://github.com/Meng-1106/ECG-Arrhythmia-Classification}{project GitHub repository}.
 
 % ── References ────────────────────────────────────────────
 \begin{thebibliography}{4}
+\small
 \bibitem{clifford2017af}
 G.~D. Clifford, C.~Liu, B.~Moody, \textit{et al.}, ``AF Classification from a Short Single Lead ECG Recording: the PhysioNet/Computing in Cardiology Challenge 2017,'' in \textit{Computing in Cardiology (CinC)}, vol.~44, pp.~1--4, 2017.
 
